@@ -1,4 +1,4 @@
-'use strict';https://script.google.com/macros/s/AKfycbxYMnQu7gNCbmZevh6wuQFPBrdQIQeRns3MyDdvD3bxc4TV3ePfgqcN67uTHwkNDxO8Eg/exec;181808055604-8a8gb6bljpb6gvebg9k4v9qc5u0alp37.apps.googleusercontent.com
+'use strict'
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const rp = n => (n < 0 ? '-' : '') + 'Rp' + Math.round(Math.abs(n || 0)).toLocaleString('id-ID');
