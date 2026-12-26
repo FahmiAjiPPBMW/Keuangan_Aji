@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111318">
+  <meta name="description" content="Aplikasi pencatatan pemasukan dan pengeluaran pribadi.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+  <title>DOMPETKU — Keuangan Pribadi</title>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="Dompetku beranda"><span class="brand-mark">D</span><span>DOMPETKU<small>PERSONAL FINANCE</small></span></a>
+      <div class="side-label">MENU UTAMA</div>
+      <nav id="mainNav">
+        <button class="nav-item active" data-page="input"><span class="nav-number">1</span><span>Tabel input</span></button>
+        <button class="nav-item" data-page="rumus"><span class="nav-number">2</span><span>Rumus</span></button>
+        <button class="nav-item" data-page="rekap"><span class="nav-number">3</span><span>Rekap</span></button>
+        <button class="nav-item" data-page="grafik"><span class="nav-number">4</span><span>Grafik</span></button>
+        <button class="nav-item" data-page="dashboard"><span class="nav-number">5</span><span>Dashboard</span></button>
+      </nav>
+      <div class="sidebar-bottom"><span class="status-dot"></span><span id="connectionText">Menghubungkan database...</span></div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div><div class="eyebrow">PENGELOLAAN KEUANGAN</div><h1 id="pageTitle">Tabel Input</h1></div>
+        <div class="top-actions"><button class="icon-button" id="refreshBtn" title="Muat ulang">↻</button><div class="avatar">DK</div></div>
+      </header>
+
+      <section class="page active" id="page-input">
+        <div class="section-heading"><div><h2>Catat transaksi</h2><p>Masukkan pemasukan atau pengeluaranmu.</p></div><button class="primary-button" id="newTransactionBtn">＋ Transaksi baru</button></div>
+        <div class="summary-grid compact">
+          <article class="stat-card"><span class="stat-label">Pemasukan bulan ini</span><strong id="inputIncome">Rp0</strong><span class="stat-foot positive">Total uang masuk</span></article>
+          <article class="stat-card"><span class="stat-label">Pengeluaran bulan ini</span><strong id="inputExpense">Rp0</strong><span class="stat-foot negative">Total uang keluar</span></article>
+          <article class="stat-card"><span class="stat-label">Saldo bulan ini</span><strong id="inputBalance">Rp0</strong><span class="stat-foot">Selisih pemasukan dan pengeluaran</span></article>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><div><h3>Riwayat transaksi</h3><p>Semua data tersimpan di Google Spreadsheet.</p></div><div class="filter-row"><input type="month" id="inputMonth"><select id="typeFilter"><option value="">Semua jenis</option><option>Pemasukan</option><option>Pengeluaran</option></select></div></div>
+          <div class="table-wrap"><table><thead><tr><th>TANGGAL</th><th>JENIS</th><th>KATEGORI</th><th>KETERANGAN</th><th>METODE</th><th class="align-right">NOMINAL</th><th></th></tr></thead><tbody id="transactionRows"><tr><td colspan="7" class="empty">Memuat transaksi...</td></tr></tbody></table></div>
+        </div>
+      </section>
+
+      <section class="page" id="page-rumus">
+        <div class="section-heading"><div><h2>Perhitungan otomatis</h2><p>Ringkasan saldo berdasarkan data transaksi yang tersimpan.</p></div></div>
+        <div class="formula-grid">
+          <article class="formula-card"><span>01 / TOTAL PEMASUKAN</span><strong id="formulaIncome">Rp0</strong><p>Jumlah seluruh transaksi pemasukan pada periode terpilih.</p></article>
+          <article class="formula-card"><span>02 / TOTAL PENGELUARAN</span><strong id="formulaExpense">Rp0</strong><p>Jumlah seluruh transaksi pengeluaran pada periode terpilih.</p></article>
+          <article class="formula-card featured"><span>03 / SALDO BERSIH</span><strong id="formulaBalance">Rp0</strong><p>Saldo bersih = total pemasukan − total pengeluaran.</p></article>
+        </div>
+        <div class="panel formula-explain"><h3>Rumus yang digunakan</h3><div class="equation">SALDO = Σ PEMASUKAN − Σ PENGELUARAN</div><p>Perhitungan dilakukan otomatis dari seluruh transaksi pada rentang tanggal yang dipilih di halaman Rekap.</p></div>
+      </section>
+
+      <section class="page" id="page-rekap">
+        <div class="section-heading"><div><h2>Rekap keuangan</h2><p>Pantau arus uang secara harian, mingguan, dan bulanan.</p></div></div>
+        <div class="panel">
+          <div class="panel-header"><div><h3>Filter periode</h3><p>Pilih jenis rekap dan tanggal yang ingin dilihat.</p></div></div>
+          <div class="report-controls"><div class="segmented"><button class="selected" data-period="daily">Harian</button><button data-period="weekly">Mingguan</button><button data-period="monthly">Bulanan</button></div><label>Dari tanggal<input type="date" id="dateFrom"></label><label>Sampai tanggal<input type="date" id="dateTo"></label><button class="primary-button" id="applyReport">Tampilkan</button></div>
+          <div class="summary-grid"><article class="stat-card"><span class="stat-label">Pemasukan</span><strong id="reportIncome">Rp0</strong></article><article class="stat-card"><span class="stat-label">Pengeluaran</span><strong id="reportExpense">Rp0</strong></article><article class="stat-card"><span class="stat-label">Saldo bersih</span><strong id="reportBalance">Rp0</strong></article></div>
+          <div class="table-wrap"><table><thead><tr><th>PERIODE</th><th class="align-right">PEMASUKAN</th><th class="align-right">PENGELUARAN</th><th class="align-right">SALDO</th></tr></thead><tbody id="reportRows"><tr><td colspan="4" class="empty">Pilih periode untuk melihat rekap.</td></tr></tbody></table></div>
+        </div>
+      </section>
+
+      <section class="page" id="page-grafik">
+        <div class="section-heading"><div><h2>Grafik keuangan</h2><p>Lihat perbandingan pemasukan dan pengeluaran.</p></div><input type="month" id="chartMonth"></div>
+        <div class="chart-grid"><div class="panel chart-panel"><div class="panel-header"><div><h3>Arus keuangan</h3><p>Pemasukan vs pengeluaran per hari</p></div></div><div id="dailyChart" class="bar-chart"></div></div><div class="panel chart-panel"><div class="panel-header"><div><h3>Pengeluaran per kategori</h3><p>Distribusi pengeluaran bulan ini</p></div></div><div id="categoryChart" class="category-chart"></div></div></div>
+      </section>
+
+      <section class="page" id="page-dashboard">
+        <div class="section-heading"><div><h2>Ringkasan keuangan</h2><p>Kondisi keuanganmu dalam satu tampilan.</p></div><input type="month" id="dashboardMonth"></div>
+        <div class="hero-balance"><div><span>ESTIMASI SALDO BULAN INI</span><strong id="dashboardBalance">Rp0</strong><small id="dashboardCaption">Pemasukan dikurangi pengeluaran</small></div><div class="hero-icon">↗</div></div>
+        <div class="summary-grid"><article class="stat-card"><span class="stat-label">Total pemasukan</span><strong class="positive-text" id="dashboardIncome">Rp0</strong><span class="stat-foot">Bulan terpilih</span></article><article class="stat-card"><span class="stat-label">Total pengeluaran</span><strong class="negative-text" id="dashboardExpense">Rp0</strong><span class="stat-foot">Bulan terpilih</span></article><article class="stat-card"><span class="stat-label">Jumlah transaksi</span><strong id="dashboardCount">0</strong><span class="stat-foot">Transaksi tercatat</span></article></div>
+        <div class="panel"><div class="panel-header"><div><h3>Transaksi terbaru</h3><p>Lima transaksi terakhir yang dicatat.</p></div><button class="text-button" data-goto="input">Lihat semua →</button></div><div id="recentTransactions" class="recent-list"></div></div>
+      </section>
+
+      <footer>DOMPETKU <span>•</span> Data tersimpan di Google Spreadsheet milikmu.</footer>
+    </main>
+  </div>
+
+  <dialog id="transactionDialog">
+    <form id="transactionForm" method="dialog">
+      <div class="dialog-header"><div><div class="eyebrow">FORM TRANSAKSI</div><h2 id="dialogTitle">Transaksi baru</h2></div><button type="button" class="close-button" id="closeDialog">×</button></div>
+      <input type="hidden" id="transactionId">
+      <label>Tanggal<input type="date" id="transactionDate" required></label>
+      <label>Jenis transaksi<select id="transactionType" required><option>Pengeluaran</option><option>Pemasukan</option></select></label>
+      <label>Kategori<select id="transactionCategory" required></select></label>
+      <label>Nominal (Rp)<input type="number" id="transactionAmount" min="1" step="1" placeholder="Contoh: 50000" required></label>
+      <label>Keterangan<input type="text" id="transactionNote" maxlength="180" placeholder="Contoh: Belanja kebutuhan dapur"></label>
+      <label>Metode pembayaran<select id="transactionMethod"><option>Tunai</option><option>Transfer bank</option><option>E-wallet</option><option>Kartu debit</option><option>Lainnya</option></select></label>
+      <div class="dialog-actions"><button type="button" class="secondary-button" id="cancelDialog">Batal</button><button type="submit" class="primary-button" id="saveButton">Simpan transaksi</button></div>
+      <p class="form-message" id="formMessage"></p>
+    </form>
+  </dialog>
+  <div id="toast" role="status" class="toast"></div>
+  <script src="config.js"></script><script src="app.js"></script>
+</body>
+</html>
