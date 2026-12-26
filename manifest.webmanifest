@@ -1,12 +1,12 @@
 {
-  "name": "DOMPETKU - Personal Finance",
+  "name": "DOMPETKU — Keuangan Pribadi",
   "short_name": "DOMPETKU",
   "description": "Pencatatan pemasukan dan pengeluaran pribadi",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0d0e11",
-  "theme_color": "#0d0e11",
+  "background_color": "#f2f6fb",
+  "theme_color": "#0875c9",
   "orientation": "portrait",
   "icons": [
     {

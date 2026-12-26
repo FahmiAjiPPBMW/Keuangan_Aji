@@ -1,6 +1,6 @@
 (() => {
   const $ = (s) => document.querySelector(s);
-  const state = { transactions: [], categories: { Pemasukan: [], Pengeluaran: [] }, period: 'daily', report: [], page: 'input' };
+  const state = { transactions: [], categories: { Pemasukan: [], Pengeluaran: [] }, period: 'daily', report: [], page: 'dashboard' };
   const rupiah = n => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(Number(n) || 0);
   const today = () => new Date().toLocaleDateString('en-CA');
   const monthNow = () => today().slice(0, 7);
@@ -54,7 +54,7 @@
   }
 
   function renderAll() {
-    renderInput(); renderFormCategories(); renderFormula(); renderReport(); renderCharts(); renderDashboard();
+    renderInput(); renderFormCategories(); renderReport(); renderCharts(); renderDashboard();
   }
   function renderInput() {
     const month = $('#inputMonth').value || monthNow();
@@ -138,7 +138,7 @@
     state.page = page;
     document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + page));
     document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.page === page));
-    $('#pageTitle').textContent = ({input:'Tabel Input',rumus:'Rumus',rekap:'Rekap',grafik:'Grafik',dashboard:'Dashboard'})[page];
+    $('#pageTitle').textContent = ({input:'Dompet',rekap:'Laporan',grafik:'Grafik',dashboard:'Beranda',settings:'Pengaturan'})[page];
     if (page === 'rekap') renderReport();
   }
   function openForm(item) {
@@ -181,5 +181,107 @@
   ['inputMonth','chartMonth','dashboardMonth'].forEach(id => $('#' + id).value = monthNow());
   $('#dateFrom').value = monthNow() + '-01'; $('#dateTo').value = today();
   if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+
+  // Appearance: 54 curated accent colors + light/dark mode.
+  const themeNames = [
+    'Ocean Blue','Royal Blue','Sky Blue','Cyan','Teal','Turquoise','Emerald','Forest','Lime',
+    'Olive','Mint','Sage','Jade','Green Apple','Spring','Gold','Amber','Orange','Tangerine',
+    'Coral','Vermilion','Red','Rose','Pink','Hot Pink','Fuchsia','Magenta','Plum',
+    'Purple','Violet','Indigo','Lavender','Periwinkle','Slate Blue','Steel','Navy',
+    'Midnight','Graphite','Charcoal','Warm Gray','Stone','Taupe','Brown','Chocolate',
+    'Copper','Bronze','Sand','Mustard','Citrus','Aqua','Lagoon','Ice','Orchid','Berry'
+  ];
+  const themeColors = [
+    '#0875c9','#2457d6','#3296e8','#00a6c7','#008f91','#19a7a0','#269b69','#28734e','#77a928',
+    '#858d28','#55ad83','#789b83','#159b83','#48a83b','#86b94a','#c99a18','#d58a16','#e17b24',
+    '#ed6b35','#e66b63','#d94c3f','#cc3f4d','#d94f75','#df6599','#d83c91','#bd3eaa','#a83d9e','#8b4c9e',
+    '#7548aa','#6847c8','#4c55b9','#9077c8','#7889d6','#526b9e','#547d96','#263f70',
+    '#25334e','#4b5563','#3d4651','#777b80','#8c8175','#9b8272','#946d50','#795039',
+    '#b56e45','#a77738','#b59b70','#b39a29','#a5a92a','#219eac','#318b9c','#8aaeb9','#a15d9c','#a94473'
+  ];
+  let selectedTheme = Number(localStorage.getItem('dompetku-theme') || 0);
+  let selectedMode = localStorage.getItem('dompetku-mode') || 'light';
+  function applyAppearance() {
+    const color = themeColors[selectedTheme] || themeColors[0];
+    document.documentElement.style.setProperty('--accent', color);
+    const rgb = color.match(/[A-Fa-f0-9]{2}/g).map(x => parseInt(x,16)).join(',');
+    document.documentElement.style.setProperty('--accent-rgb', rgb);
+    document.documentElement.dataset.mode = selectedMode;
+    $('#themeModeBtn').textContent = selectedMode === 'dark' ? '☀' : '☾';
+    document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('selected', b.dataset.mode === selectedMode));
+    $('#themeName') && ($('#themeName').textContent = themeNames[selectedTheme] || themeNames[0]);
+    document.querySelectorAll('.theme-swatch').forEach((b,i) => b.classList.toggle('selected', i === selectedTheme));
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.content = selectedMode === 'dark' ? '#101722' : color;
+    localStorage.setItem('dompetku-theme', String(selectedTheme));
+    localStorage.setItem('dompetku-mode', selectedMode);
+  }
+  function buildThemeGrid() {
+    const grid = $('#themeGrid');
+    if (!grid) return;
+    grid.innerHTML = themeColors.map((color,i) => `<button type="button" class="theme-swatch" style="--swatch:${color}" data-theme="${i}" title="${themeNames[i]}" aria-label="Tema ${themeNames[i]}"></button>`).join('');
+    grid.addEventListener('click', e => {
+      const b = e.target.closest('[data-theme]');
+      if (!b) return;
+      selectedTheme = Number(b.dataset.theme);
+      applyAppearance();
+    });
+  }
+  $('#themeModeBtn').addEventListener('click', () => { selectedMode = selectedMode === 'dark' ? 'light' : 'dark'; applyAppearance(); });
+  document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => { selectedMode = b.dataset.mode; applyAppearance(); }));
+  buildThemeGrid();
+  applyAppearance();
+
+  // Local device PIN gate. First launch asks the owner to create a PIN.
+  const pinKey = 'dompetku-local-pin-v1';
+  const nameKey = 'dompetku-profile-name';
+  async function hashPin(pin) {
+    const bytes = new TextEncoder().encode(pin);
+    const digest = await crypto.subtle.digest('SHA-256', bytes);
+    return Array.from(new Uint8Array(digest)).map(x => x.toString(16).padStart(2,'0')).join('');
+  }
+  function showAuth(setup=false) {
+    const screen = $('#authScreen');
+    screen.classList.add('visible');
+    $('#authConfirm').hidden = !setup;
+    $('#authConfirmLabel').hidden = !setup;
+    $('#authPinLabel').textContent = setup ? 'Buat PIN baru (4–12 angka)' : 'PIN aplikasi';
+    $('#authIntro').textContent = setup ? 'Buat PIN untuk mengunci aplikasi di perangkat ini.' : 'Masukkan PIN untuk membuka DOMPETKU.';
+    $('#authSubmit').textContent = setup ? 'Simpan PIN & lanjutkan' : 'Masuk';
+    $('#authMessage').textContent = '';
+    $('#authPin').value = ''; $('#authConfirm').value = '';
+    $('#authPin').focus();
+  }
+  $('#authForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const pin = $('#authPin').value;
+    const isSetup = !localStorage.getItem(pinKey) || $('#authConfirm').hidden === false;
+    if (!/^\d{4,12}$/.test(pin)) { $('#authMessage').textContent = 'PIN harus terdiri dari 4–12 angka.'; return; }
+    if (isSetup) {
+      if (pin !== $('#authConfirm').value) { $('#authMessage').textContent = 'Konfirmasi PIN belum sama.'; return; }
+      localStorage.setItem(pinKey, await hashPin(pin));
+      sessionStorage.setItem('dompetku-unlocked','1');
+      $('#authScreen').classList.remove('visible');
+      toast('PIN perangkat berhasil dibuat.');
+    } else if (await hashPin(pin) === localStorage.getItem(pinKey)) {
+      sessionStorage.setItem('dompetku-unlocked','1');
+      $('#authScreen').classList.remove('visible');
+      toast('Selamat datang kembali.');
+    } else $('#authMessage').textContent = 'PIN tidak sesuai. Coba lagi.';
+  });
+  $('#changePinBtn').addEventListener('click', () => showAuth(true));
+  $('#lockAppBtn').addEventListener('click', () => showAuth(false));
+  $('#profileBtn').addEventListener('click', () => showPage('settings'));
+  $('#profileName').value = localStorage.getItem(nameKey) || '';
+  $('#profileName').addEventListener('change', e => {
+    localStorage.setItem(nameKey, e.target.value.trim());
+    $('#profileBtn').textContent = (e.target.value.trim() || 'DK').slice(0,2).toUpperCase();
+  });
+  $('#profileBtn').textContent = (localStorage.getItem(nameKey) || 'DK').slice(0,2).toUpperCase();
+  if (!sessionStorage.getItem('dompetku-unlocked')) {
+    // Session-only unlock: refresh/new browser session asks for PIN again.
+    showAuth(!localStorage.getItem(pinKey));
+  }
+
   loadData();
 })();

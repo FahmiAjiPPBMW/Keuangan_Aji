@@ -57,10 +57,9 @@ window.APP_CONFIG = {
 
 ## E. Penggunaan
 - Menu **Tabel Input** untuk menambah, mengedit, dan menghapus transaksi.
-- Menu **Rumus** menampilkan total pemasukan, pengeluaran, dan saldo.
 - Menu **Rekap** menyediakan rentang harian, mingguan, dan bulanan.
 - Menu **Grafik** menampilkan perbandingan harian dan kategori pengeluaran.
-- Menu **Dashboard** menampilkan ringkasan bulanan dan transaksi terbaru.
+- Menu **Dashboard** menampilkan ringkasan bulanan dan transaksi terbaru. Saldo dihitung otomatis dari total pemasukan dikurangi total pengeluaran.
 
 ## Struktur spreadsheet
 ### Transaksi
@@ -77,3 +76,17 @@ Kategori bisa ditambah langsung pada sheet `Kategori`, dengan jenis persis `Pema
 - Data utama tetap berada di Google Spreadsheet.
 - Grafik dan rekap dihitung dari data transaksi yang berhasil dimuat.
 - API memakai JSONP GET agar sederhana dan menghindari preflight CORS; jangan masukkan catatan yang sangat pribadi ke kolom keterangan.
+
+
+### Logo aplikasi
+Gambar dompet yang disediakan digunakan sebagai logo pada halaman utama, ilustrasi saldo dashboard, favicon/PWA app icon (192px dan 512px), dan disimpan di `assets/wallet-logo.webp`.
+
+
+## Tampilan versi terbaru
+- Antarmuka responsif dengan navigasi bawah di HP dan sidebar di desktop, terinspirasi dari referensi yang diberikan.
+- 54 pilihan warna aksen, mode terang/gelap, dan preferensi tersimpan di browser.
+- Logo dompet ilustrasi yang sudah dipasang sebelumnya tetap digunakan.
+- Layar masuk meminta PIN lokal saat pertama kali dibuka, lalu PIN yang sama untuk membuka sesi berikutnya.
+
+### Catatan penting tentang login
+PIN ini adalah pengunci lokal di browser/perangkat, bukan akun server. PIN tidak melindungi endpoint Apps Script dan tidak membuat autentikasi multi-perangkat. Untuk keamanan data sungguhan, gunakan autentikasi Google/server-side dan jangan menganggap API key yang dikirim ke JavaScript sebagai rahasia. Jangan unggah API key pribadi ke repositori publik.
